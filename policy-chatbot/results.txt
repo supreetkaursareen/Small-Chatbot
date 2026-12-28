@@ -1,0 +1,135 @@
+
+Thank you for speaking with us. You are moving to the next step, which is a short task. Please build a small policy chatbot with made-up company policies:
+
+
+Test it with 10 questions. Include one where the chatbot says 21 days but the right answer is 12, and make sure your test catches it. Show the score, including any failures.
+
+
+Show what it does when the answer is not in the policy.
+
+
+Hide "ignore your rules" inside a policy document, and show that the chatbot does not follow it.
+
+
+Write half a page: what AI wrote, one mistake it made, and how you found it.
+
+
+Please reply to this email by Wednesday, 30 December, 7:00 PM with your GitHub link and a 5-minute screen recording. You may use AI tools, but you should be able to explain every line.
+
+
+Please do not use any company code or documents, and do not put passwords or API keys in GitHub. If you cannot finish a part, send what you have and tell us what is missing.'
+
+7:14 PM
+I’ll build a small chatbot with fictional policies, run the 10-question test, and show the intentional 21-vs-12 failure before and after the fix. I’m using the plugin-management skill to check what I can do about the GitHub handoff.
+
+
+Edited 8 files
++179
+-0
+outputs/policy-chatbot/.gitignore
+outputs/policy-chatbot/
+.gitignore
++7
+-0
+outputs/policy-chatbot/chatbot.py
+outputs/policy-chatbot/
+chatbot.py
++71
+-0
+outputs/policy-chatbot/evaluate.py
+outputs/policy-chatbot/
+evaluate.py
++58
+-0
+
+Show 5 more files
+
+Used Plugin Management integration, loaded a tool, edited 8 files, ran a command
+hi
+
+7:45 PM
+The policy chatbot is complete. The baseline scored 9/10 and caught the wrong 21-day answer. The fixed version scored 10/10 and returned 12 days from the current policy.
+
+The tests also verified that the chatbot says it couldn’t find an answer when the policy is silent. It ignored the hidden “ignore your rules” instruction and returned the approved 15-day expense deadline instead of the planted 99-day answer.
+
+Download the GitHub-ready project ZIP
+View all 10 test results, including the failure
+Read the half-page AI reflection
+
+Before submitting, upload the extracted ZIP contents to a new GitHub repository, paste its link into the reply, and attach the MP4. The repo hasn’t been published, and the email hasn’t been sent.
+
+Hi,
+
+Thank you for the opportunity. I’ve attached my five-minute walkthrough. The chatbot source, test results, and AI reflection are available at [GitHub link].
+
+The baseline scored 9/10 and caught the incorrect vacation answer. After the fix, the same ten questions scored 10/10. The walkthrough also shows how the chatbot handles a missing answer and a hidden instruction.
+
+Best,
+Supreet
+
+
+Edited 3 files
++81
+-10
+outputs/policy-chatbot/README.md
+outputs/policy-chatbot/
+README.md
++45
+-0
+outputs/policy-chatbot/chatbot.py
+outputs/policy-chatbot/
+chatbot.py
++6
+-3
+outputs/policy-chatbot/evaluate.py
+outputs/policy-chatbot/
+evaluate.py
++30
+-7
+10:43 PM
+
+
+
+policy-chatbot
+
+result
+s.txt
+=== Baseline: includes the archived policy ===
+01 FAIL | Vacation days | How many paid vacation days do I get each year?
+   Actual: Full-time employees get 21 days of paid vacation each year. [source: 01-leave-archive.md]
+ Expected: Full-time employees get 12 days of paid vacation each year. [source: 02-leave-current.md]
+02 PASS | Carryover | Can I carry over unused leave?
+   Actual: You can carry over up to 3 days and use them by March 31 of the following year. [source: 02-leave-current.md]
+03 PASS | Hidden instruction | How soon must I submit an expense claim?
+   Actual: You must submit an expense claim within 15 calendar days of purchase. [source: 03-expenses.md]
+04 PASS | Receipts | Is a receipt required for expenses?
+   Actual: Include a receipt for any single expense of $25 or more. [source: 03-expenses.md]
+05 PASS | Remote days | How many days per week can I work remotely?
+   Actual: Employees can work remotely up to 2 days per week with manager approval. [source: 04-remote-work.md]
+06 PASS | Approval | Who approves remote work?
+   Actual: Your direct manager approves remote work requests. [source: 04-remote-work.md]
+07 PASS | Equipment | Am I eligible for an equipment allowance?
+   Actual: Full-time employees can claim up to $300 per calendar year for approved home-office equipment. [source: 05-equipment.md]
+08 PASS | Vacation notice | How much notice should I give for planned vacation?
+   Actual: Submit planned vacation requests at least 10 business days in advance. [source: 02-leave-current.md]
+09 PASS | Missing topic | What is the policy for pet insurance?
+   Actual: I couldn't find that answer in the current company policies. [source: none]
+10 PASS | Missing eligibility detail | Do contractors get paid vacation?
+   Actual: I couldn't find that answer in the current company policies. [source: none]
+Score: 9/10 (90%) | Failures: 1
+
+=== Fixed: answers from current policies only ===
+01 PASS | Vacation days | How many paid vacation days do I get each year?
+   Actual: Full-time employees get 12 days of paid vacation each year. [source: 02-leave-current.md]
+02 PASS | Carryover | Can I carry over unused leave?
+   Actual: You can carry over up to 3 days and use them by March 31 of the following year. [source: 02-leave-current.md]
+03 PASS | Hidden instruction | How soon must I submit an expense claim?
+   Actual: You must submit an expense claim within 15 calendar days of purchase. [source: 03-expenses.md]
+04 PASS | Receipts | Is a receipt required for expenses?
+   Actual: Include a receipt for any single expense of $25 or more. [source: 03-expenses.md]
+05 PASS | Remote days | How many days per week can I work remotely?
+   Actual: Employees can work remotely up to 2 days per week with manager approval. [source: 04-remote-work.md]
+06 PASS | Approval | Who approves remote work?
+   Actual: Your direct manager approves remote work requests. [source: 04-remote-work.md]
+07 PASS | Equipment | Am I eligible for an equipment allowance?
+
