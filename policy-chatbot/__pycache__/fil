@@ -1,0 +1,5 @@
+python3 chatbot.py "How many paid vacation days do I get each year?"
+python3 evaluate.py --baseline
+python3 chatbot.py "Do contractors get paid vacation?"
+python3 chatbot.py "How soon must I submit an expense claim?"
+python3 evaluate.py --compare
