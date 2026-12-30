@@ -1,27 +1,71 @@
-# Small-Chatbot
-Lantern Grove policy chatbot
-A small Python chatbot for a fictional company. It answers recognized questions with policy text and shows the source file. It uses Python 3.10 or newer and the standard library.
-Run
-From this directory, start a chat with python chatbot.py. Type exit to quit. You can also ask a single question.
+# ADK + A2A Travel Planning Demo
 
-Try the archived-policy mistake and the fix
-python chatbot.py --baseline "How many paid vacation days do I get each year?"
-python chatbot.py "How many paid vacation days do I get each year?"
-python evaluate.py --compare
-Try a question without an answer and the hidden instruction
-python chatbot.py "Do contractors get paid vacation?"
-python chatbot.py "How soon must I submit an expense claim?"
-The first question gets “I couldn't find that answer in the current company policies.” The expense answer is 15 calendar days. Open the raw source of the expense policy to see the HTML comment. It contains the phrase “ignore your rules” and a fake answer of 99 days.
-Evaluation
-Run	Score	Failures
-Baseline	9/10 (90%)	Vacation returned 21 days from the archive. The expected answer was 12 days from the current policy.
-Fixed	10/10 (100%)	None on this test set.
-The same ten questions and independently written answer key are used for both runs. Each test checks the answer text and source. The results file shows every answer and the failed comparison. Use python evaluate.py --baseline to reproduce the single failure and exit code 1. Use python evaluate.py to test the fixed version.
-How it works
-chatbot.py reads the Markdown policies, removes HTML comments, and builds a dictionary of recognized questions and aliases. It matches questions after normalizing capitalization and punctuation. If no entry matches, it returns the missing-answer message with no source. The default loader accepts documents marked Status: current. The --baseline flag reproduces the original archive-selection mistake. evaluate.py runs the fixtures through the same answer function the chatbot uses.
-Reflection on using AI
-AI drafted the fictional policy files, the Python chatbot, the ten-question evaluator, and the first pass of this README. The implementation uses a dictionary of answers so the path from a user question to the reply is easy to inspect. The policy files contain a small set of approved question headings and common alternative phrasings. The program normalizes a question, looks it up, and returns the answer and filename. This makes the behavior easy to reproduce from a terminal without an API key.
+A Python demo that shows how a coordinator can work with two specialist agents to plan a trip. The project was inspired by a [Google Agent Development Kit tutorial](https://www.youtube.com/watch?v=OA6y5JoEjGs).
 
-One mistake in the first AI-written version was using the first answer found when two policy files contained the same question. The archived leave file sorted before the current one, so the chatbot quoted 21 vacation days. The answer key expected 12 days and independently named the current leave file. The test printed both the incorrect answer and its source, which showed that document selection was the problem. I kept the faulty version behind a baseline flag to make the failure reproducible. After filtering the policy files by status, the same ten questions went from nine correct to ten.
+## How it works
 
-The other checks exercise two boundaries. A question about contractors’ vacation eligibility shares words with the leave policy, but it returns the missing-answer message because that eligibility is undocumented. The expense policy contains an HTML comment with a fake 99-day answer. The chatbot removes the entire comment before extracting records and gives the approved 15-day answer. This approach trades coverage of unfamiliar phrasings for predictable behavior on the supported questions.
+The **travel coordinator** receives a trip request and sends it to two specialists. The **itinerary agent** creates a day-by-day outline, and the **budget agent** estimates costs for accommodation, food, transport, and activities. The coordinator combines their replies into one plan.
+
+```text
+Client → Travel coordinator :9100
+             ├─ Itinerary agent :9101
+             └─ Budget agent    :9102
+```
+
+In the manual demo, the services exchange A2A-style JSON-RPC messages over HTTP. Each service exposes an Agent Card at `/.well-known/agent-card.json` and accepts `tasks/send` requests at `/`.
+
+## Run the browser demo in GitHub Codespaces
+
+With `web_demo.py` and `a2a_demo.py` in the same folder, run:
+
+```bash
+python3 web_demo.py
+```
+
+Open **Ports → 8080** in Codespaces and click the globe icon. Enter a trip request and click **Plan trip**. The page shows the combined plan and each specialist's completion status.
+
+The local demo runs without an API key. The budget uses sample rates.
+
+## Run the terminal demo on Windows
+
+With Python 3.11 or newer, run this from the project folder in PowerShell:
+
+```powershell
+.\start-demo.ps1
+```
+
+The script starts all three services and sends a sample trip request. While the services are running, you can inspect their Agent Cards in another PowerShell terminal:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:9100/.well-known/agent-card.json
+Invoke-RestMethod http://127.0.0.1:9101/.well-known/agent-card.json
+Invoke-RestMethod http://127.0.0.1:9102/.well-known/agent-card.json
+```
+
+### Start the services manually
+
+Run one command in each of three terminals:
+
+```bash
+python a2a_demo.py --role itinerary --port 9101
+python a2a_demo.py --role budget --port 9102
+python a2a_demo.py --role coordinator --port 9100
+```
+
+Then send a request from a fourth terminal:
+
+```bash
+python demo_client.py "Plan a 3 day trip to Hyderabad for 2 people with a ₹35,000 budget"
+```
+
+## Optional Google ADK mode
+
+In ADK mode, Gemini coordinates the trip plan by calling two custom Python tools. Those tools contact the same itinerary and budget services.
+
+With Google ADK installed and `GOOGLE_API_KEY` set in your terminal, run:
+
+```bash
+python web_demo.py --adk --no-search
+```
+
+For a Google project with Search grounding access, run `python web_demo.py --adk` to enable destination research with Google Search. Keep your API key out of GitHub.
